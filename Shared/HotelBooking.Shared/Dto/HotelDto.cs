@@ -7,4 +7,5 @@ public class HotelDto
     public string Address { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public int RoomCount { get; set; }
+    public Guid CityId { get; set; }
 }

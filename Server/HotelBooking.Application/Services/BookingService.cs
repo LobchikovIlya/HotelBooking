@@ -1,5 +1,8 @@
-﻿using HotelBooking.Application.Interfaces;
+﻿using AutoMapper;
+using HotelBooking.Application.Interfaces;
+using HotelBooking.Application.Validators;
 using HotelBooking.Domain.Entities;
+using HotelBooking.Domain.Exceptions;
 using HotelBooking.Shared.Dto;
 
 namespace HotelBooking.Application.Services;
@@ -7,51 +10,33 @@ namespace HotelBooking.Application.Services;
 public class BookingService : IBookingService
 {
     private readonly IBookingRepository _bookingRepository;
+    private readonly BookingInputDtoValidator _bookingInputDtoValidator;
+    private readonly IMapper _mapper;
 
-    public BookingService(IBookingRepository bookingRepository)
+    public BookingService(IBookingRepository bookingRepository, BookingInputDtoValidator bookingInputDtoValidator,
+        IMapper mapper)
     {
         _bookingRepository = bookingRepository;
+        _bookingInputDtoValidator = bookingInputDtoValidator;
+        _mapper = mapper;
     }
 
 
     public async Task<List<BookingDto>> GetAllAsync()
     {
         var bookings = await _bookingRepository.GetAllAsync();
-        var bokkingDto = bookings
-            .Select(b => new BookingDto
-            {
-                Id = b.Id,
-                UserId = b.UserId,
-                RoomId = b.RoomId,
-                CheckIn = b.CheckIn,
-                CheckOut = b.CheckOut,
-                
-                RoomPrice = b.Room?.PricePerNight ?? 0,
-                RoomCapacity = b.Room?.Capacity ?? 0,
+        var bookingsDto = _mapper.Map<List<BookingDto>>(bookings);
 
-            }).ToList();
-        
-        return bokkingDto;
-
+        return bookingsDto;
     }
 
     public async Task<List<BookingDto>> GetUserBookingAsync(Guid userId)
     {
-        var bookings = await _bookingRepository.GetAllAsync();
-        var userBooking = bookings
-            .Where(u => u.UserId == userId)
-            .Select(b => new BookingDto
-            {
-                Id = b.Id,
-                RoomId = b.RoomId,
-                CheckIn = b.CheckIn,
-                CheckOut = b.CheckOut,
-                RoomPrice = b.Room?.PricePerNight ?? 0 ,
-                RoomCapacity = b.Room?.Capacity ?? 0,
-            }).ToList();
-        
-        return userBooking;
+        var bookings = await _bookingRepository.GetByUserIdAsync(userId);
+        if (bookings is null) return new List<BookingDto>();
+        var userBookingsDto = _mapper.Map<List<BookingDto>>(bookings);
 
+        return userBookingsDto;
     }
 
     public async Task<BookingDto?> GetByIdAsync(Guid id)
@@ -61,60 +46,43 @@ public class BookingService : IBookingService
         {
             return null;
         }
-        var bookingDto = new BookingDto
-        {
-            Id = booking.Id,
-            UserId = booking.UserId,
-            RoomId = booking.RoomId,
-            CheckIn = booking.CheckIn,
-            CheckOut = booking.CheckOut,
-            RoomPrice = booking.Room?.PricePerNight ?? 0,
-            RoomCapacity = booking.Room?.Capacity ?? 0,
 
-        };
+        var bookingDto = _mapper.Map<BookingDto>(booking);
         return bookingDto;
-
     }
 
     public async Task<Guid> CreateAsync(BookingInputDto booking)
     {
+        _bookingInputDtoValidator.ValidateAndThrow(booking);
         var overlap = await _bookingRepository.AnyOverlappingAsync(booking.RoomId, booking.CheckIn, booking.CheckOut);
         if (overlap)
         {
-            throw new InvalidOperationException("Room is not available for these dates");
+            throw new BadRequestException(new[] { "Room is not available for these dates" });
         }
-        
-        var createBokking = new Booking
-        {
-            UserId = booking.UserId,
-            RoomId = booking.RoomId,
-            CheckIn = booking.CheckIn,
-            CheckOut = booking.CheckOut,
 
-        };
-            var id = await  _bookingRepository.AddAsync(createBokking); 
-       
-       return id;
+        var createdBooking = _mapper.Map<Booking>(booking);
+        var id = await _bookingRepository.AddAsync(createdBooking);
+
+        return id;
     }
 
-    public async  Task UpdateAsync(Guid id,BookingInputDto booking)
+    public async Task UpdateAsync(Guid id, BookingInputDto booking)
     {
+        _bookingInputDtoValidator.ValidateAndThrow(booking);
         var existingBooking = await _bookingRepository.GetByIdAsync(id);
         if (existingBooking == null)
         {
             throw new InvalidOperationException("Booking not found");
         }
+
         var overlap = await _bookingRepository.AnyOverlappingAsync(booking.RoomId, booking.CheckIn, booking.CheckOut);
         if (overlap)
         {
-            throw new InvalidOperationException("Room is not available for these dates");
+            throw new BadRequestException(new[] { "Room is not available for these dates" });
         }
-       existingBooking.CheckIn = booking.CheckIn;
-       existingBooking.CheckOut = booking.CheckOut;
-       existingBooking.RoomId = booking.RoomId;
-       existingBooking.UserId = booking.UserId;
-       
-       await _bookingRepository.UpdateAsync(existingBooking);
+
+        _mapper.Map(booking, existingBooking);
+        await _bookingRepository.UpdateAsync(existingBooking);
     }
 
     public async Task DeleteAsync(Guid id)
@@ -124,9 +92,7 @@ public class BookingService : IBookingService
         {
             throw new InvalidOperationException("Booking not found");
         }
-        await _bookingRepository.DeleteAsync(booking);
-        
-    }
 
-    
+        await _bookingRepository.DeleteAsync(booking);
+    }
 }

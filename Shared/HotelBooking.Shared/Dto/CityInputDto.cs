@@ -2,5 +2,5 @@
 
 public class CityInputDto
 {
-    
+    public string Name { get; set; }
 }

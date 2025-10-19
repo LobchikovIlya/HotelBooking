@@ -12,14 +12,14 @@ public class HotelController : ControllerBase
 
     public HotelController(IHotelService hotelService)
     {
-      _hotelService = hotelService;  
+      _hotelService = hotelService;
     }
 
     [HttpGet]
     public  async Task<ActionResult<IEnumerable<HotelDto>>> GetAsync()
     {
         var hotels = await _hotelService.GetAllAsync();
-     
+
         return hotels;
     }
 
@@ -33,9 +33,9 @@ public class HotelController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<Guid>> PostAsync([FromBody]HotelInputDto input)
     {
-       
+
         var hotelId = await _hotelService.CreateAsync(input);
-       
+
          return Ok(hotelId);
     }
 
@@ -43,7 +43,7 @@ public class HotelController : ControllerBase
     public async Task<ActionResult<Guid>> PutAsync(Guid id, [FromBody] HotelInputDto input)
     {
         var hotel = await _hotelService.GetByIdAsync(id);
-       
+
         await _hotelService.UpdateAsync(id, input);
         return Ok(hotel.Id);
     }
@@ -52,10 +52,10 @@ public class HotelController : ControllerBase
     public async Task<ActionResult> DeleteAsync(Guid id)
     {
         var hotel = await _hotelService.GetByIdAsync(id);
-      
+
         await _hotelService.DeleteAsync(id);
         return NoContent();
     }
-    
-    
+
+
 }

@@ -1,0 +1,80 @@
+# EditorConfig for ASP.NET Core / C# projects in Rider/JetBrains
+root = true
+
+[*.cs]
+charset = utf-8
+end_of_line = crlf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+#########################
+# Indentation
+#########################
+indent_style = space
+indent_size = 4
+tab_width = 4
+continuation_indent_size = 8
+
+#########################
+# Braces / New lines
+#########################
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+csharp_new_line_before_members_in_object_initializers = true
+csharp_new_line_before_members_in_anonymous_types = true
+csharp_new_line_between_query_expression_clauses = true
+
+#########################
+# Spacing
+#########################
+csharp_space_after_cast = true
+csharp_space_after_keywords_in_control_flow_statements = true
+csharp_space_between_method_declaration_parameter_list_parentheses = false
+csharp_space_between_method_call_parameter_list_parentheses = false
+csharp_space_around_binary_operators = before_and_after
+csharp_space_before_semicolon_in_for_statement = false
+csharp_space_after_comma = true
+csharp_space_before_comma = false
+csharp_space_after_dot = false
+csharp_space_before_dot = false
+csharp_space_inside_braces = true
+
+#########################
+# Wrapping / Line breaks
+#########################
+csharp_preserve_single_line_statements = false
+csharp_preserve_single_line_blocks = false
+csharp_wrap_long_lines = true
+csharp_wrap_chained_method_calls = true
+csharp_wrap_lambda_expressions = true
+csharp_wrap_query_expression_clauses = true
+
+#########################
+# Blank lines
+#########################
+csharp_blank_lines_between_methods = 1
+csharp_blank_lines_between_members = 1
+csharp_blank_lines_between_classes = 2
+csharp_blank_lines_around_regions = 1
+
+#########################
+# Naming conventions
+#########################
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_var_elsewhere = false:suggestion
+
+#########################
+# LINQ / Fluent API / AutoMapper
+#########################
+csharp_indent_lambda_body = 8
+csharp_indent_query_expression = 8
+csharp_indent_case_contents = true
+csharp_indent_switch_labels = true
+
+#########################
+# File layout
+#########################
+csharp_using_directive_placement = outside_namespace

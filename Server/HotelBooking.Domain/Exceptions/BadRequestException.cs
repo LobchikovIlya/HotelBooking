@@ -1,6 +1,11 @@
-﻿namespace HotelBooking.Domain.Exceptions;
+﻿using System.Net;
+namespace HotelBooking.Domain.Exceptions;
 
-public class BadRequestException
+public  class BadRequestException : ExceptionBase
 {
+    public BadRequestException(IEnumerable<string>errors) : base("Validation failed",HttpStatusCode.BadRequest,errors)
+    {
+        
+    }
     
 }

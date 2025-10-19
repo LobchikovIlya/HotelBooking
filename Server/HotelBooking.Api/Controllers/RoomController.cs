@@ -20,9 +20,9 @@ public class RoomController : ControllerBase
     {
         var rooms =await _roomService.GetAllAsync();
         return Ok(rooms);
-            
+
     }
-    
+
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<RoomDto>> GetRoomIdAsync(Guid id)
     {
@@ -50,5 +50,5 @@ public class RoomController : ControllerBase
         await _roomService.DeleteAsync(id);
         return NoContent();
     }
-    
+
 }

@@ -30,6 +30,15 @@ public class BookingRepository : IBookingRepository
             .FirstOrDefaultAsync(b => b.Id == id);
     }
 
+    public async Task<List<Booking>> GetByUserIdAsync(Guid userId)
+    {
+        return await _context.Bookings
+            .Where(b => b.UserId == userId)
+            .Include(b => b.Room)
+            .ToListAsync();
+        
+    }
+
     public async  Task<Guid> AddAsync(Booking booking)
     {
         await _context.Bookings.AddAsync(booking);

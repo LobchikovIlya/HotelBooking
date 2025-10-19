@@ -14,6 +14,7 @@ public class HotelBookingDbContext : IdentityDbContext<ApplicationUser, Applicat
     public DbSet<Hotel> Hotels { get; set; }
     public DbSet<Room> Rooms { get; set; }
     public DbSet<Booking> Bookings { get; set; }
+    public DbSet<City> Cities { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -48,5 +49,11 @@ public class HotelBookingDbContext : IdentityDbContext<ApplicationUser, Applicat
 
         modelBuilder.Entity<Booking>()
             .HasIndex(b => new { b.RoomId, b.CheckIn, b.CheckOut });
+
+        modelBuilder.Entity<City>()
+            .HasMany(c => c.Hotels)
+            .WithOne(h => h.City)
+            .HasForeignKey(h => h.CityId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }
